@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>一键拆分-党校题库</title>
+<body style="font-family:Arial;margin:2rem">
+<h2>Step1：选择原始 txt 文件</h2>
+<input type="file" id="f" accept=".txt">
+<h2>Step2：下载生成的 4 个 JSON</h2>
+<div id="log">等待选择文件…</div>
+
+<script>
+f.onchange = e => {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const text = fr.result;
+    const lines = text.split('\n');
+    const judge = [], single = [], multi = [], fill = [];
+    let cur = null, tmp = {};
+
+    for (const raw of lines) {
+      const s = raw.trim();
+      if (s.startsWith('【第')) {          // 新题开始
+        if (cur) pushTo();
+        tmp = {question:'', options:[], answer:'', type:''};
+      }
+      else if (s === '对' || s === '错') {
+        tmp.type = 'judge';
+        tmp.answer = s;
+      }
+      else if (/^正确答案：[A-Z]+$/m.test(s)) {
+        tmp.type = 'multi';
+        tmp.answer = s.replace('正确答案：','').trim();
+      }
+      else if (/^正确答案：[A-Z]$/m.test(s)) {
+        tmp.type = 'single';
+        tmp.answer = s.replace('正确答案：','').trim();
+      }
+      else if (/^正确答案：/.test(s) && !tmp.type) {
+        tmp.type = 'fill';
+        tmp.answer = s.replace('正确答案：','').trim();
+      }
+      else if (s && !tmp.question) tmp.question = s;
+      else if (/^[A-Z]\s+/.test(s)) tmp.options.push(s);
+    }
+    if (cur) pushTo();
+
+    function pushTo() {
+      if (tmp.type==='judge') judge.push(tmp);
+      else if (tmp.type==='single') single.push(tmp);
+      else if (tmp.type==='multi') multi.push(tmp);
+      else if (tmp.type==='fill') fill.push(tmp);
+    }
+
+    download('judge.json', JSON.stringify(judge, null, 2));
+    download('single.json', JSON.stringify(single, null, 2));
+    download('multi.json', JSON.stringify(multi, null, 2));
+    download('fill.json', JSON.stringify(fill, null, 2));
+    log.innerHTML = '✅ 已生成 4 个 JSON，浏览器会依次下载，<b>回到仓库上传它们即可</b>！';
+  };
+  fr.readAsText(e.target.files[0]);
+};
+
+function download(name, data) {
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(data);
+  a.download = name;
+  a.click();
+}
+</script>
