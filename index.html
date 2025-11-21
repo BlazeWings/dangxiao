@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>党校题库 - 全部题目</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;margin:0;padding:1rem;background:#f5f5f5}
+h1{margin-top:0}
+details{background:#fff;margin:.5rem 0;padding:.8rem;border-radius:6px}
+summary{font-weight:bold;cursor:pointer}
+ol{margin:.5rem 0 0 1.2rem}
+</style>
+</head>
+<body>
+<h1>党校题库 · 全部题目</h1>
+<div id="box">加载中…</div>
+<script>
+Promise.all([
+  fetch('judge.json').then(r=>r.json()),
+  fetch('single.json').then(r=>r.json()),
+  fetch('multi.json').then(r=>r.json()),
+  fetch('fill.json').then(r=>r.json())
+]).then(([j,s,m,f])=>{
+  const app=document.getElementById('box');
+  app.innerHTML='';
+  const render=(arr,title)=>{
+    if(!arr.length) return '';
+    const h=`<details><summary>${title} （共 ${arr.length} 题）</summary><ol>`+
+            arr.map((t,i=>`<li>${t.question} <b>${t.answer}</b></li>`).join('')+
+            `</ol></details>`;
+    app.insertAdjacentHTML('beforeend',h);
+  };
+  render(j,'判断题');
+  render(s,'单选题');
+  render(m,'多选题');
+  render(f,'填空题');
+});
+</script>
+</body>
+</html>
